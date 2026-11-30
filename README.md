@@ -1,5 +1,12 @@
 # Water Bill
 
+[![MasterRed](https://img.shields.io/badge/MasterRed-Play%20smarter%20%7C%20Know%20more-DB353A?labelColor=141416)](https://github.com/masterred92) ![WoW: Forever](https://img.shields.io/badge/WoW%3A%20Forever-Interface%2016001-C8A165?labelColor=141416) ![Independent developer](https://img.shields.io/badge/Independent-Developer-E7E7EA?labelColor=141416)
+
+**Decide whether to list or use conjured food and water using available price data.**
+
+[Download on CurseForge](https://www.curseforge.com/wow/addons/water-bill) · [Frost Mage Suite](https://github.com/masterred92/FrostMageSuite) · [All MasterRed addons](https://github.com/masterred92)
+
+
 Should your conjured water and food go on the auction house, or down your throat? A Frost Suite box for **WoW: Forever**
 (Interface 16001). Version 1.0.1. Part of Kenny's Frost Suite, and it works alone.
 
