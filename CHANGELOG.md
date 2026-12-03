@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Require a recent observation from the current auction market for price-based listing and consumption advice.
+
 # Changelog
 
 ## 1.0.1 (Nov 20, 2026)
