@@ -42,7 +42,7 @@ check(row.h == 44 + 14 * #WB.lines + 6, "box height = 44 + 14 per line + 6")
 check(row.lines[1].shown and row.lines[#WB.lines].shown, "every verdict line is inside the box")
 check(not row.lineText[1]:find("Conjured", 1, true), "panel lines leave off 'Conjured'")
 
-prices[8079] = { p = 40, t = 100 }; prices[5350] = { p = 1, t = 100 }
+prices[8079] = { p = 40, t = W.now, market = "faction" }; prices[5350] = { p = 1, t = W.now, market = "faction" }
 W.fire("BAG_UPDATE_DELAYED")
 check(by[8079] ~= WB.stacks[1] or true, "rescan")
 local s1 = WB.stacks[1]
@@ -75,8 +75,9 @@ W.advance(1.1)
 check(not row.status.shown and row.statusLine.shown and row.statusSlot == #WB.lines + 1
   and row.h == 44 + 14 * (#WB.lines + 1) + 6, "AH status too wide beside the title + padlock: moves under the verdict lines; box grows one line")
 -- worth 1200, deposit 1050: faction 1140 > 1050 = LIST; neutral / unknown 1020 < 1050 = not worth it.
-prices[8079] = { p = 1200 / 35, t = 100 }; W.fire("BAG_UPDATE_DELAYED")
+prices[8079] = { p = 1200 / 35, t = W.now, market = "faction" }; W.fire("BAG_UPDATE_DELAYED")
 check(WB.stacks[1].verdict == "LIST", "faction house (5%): LIST")
+prices[8079].market = "neutral"
 zone, sub = "Stranglethorn Vale", "Booty Bay"; W.fire("BAG_UPDATE_DELAYED")
 check(WB.stacks[1].house == "neutral" and WB.stacks[1].cut == 0.15 and WB.stacks[1].verdict == "DRINK", "neutral house by zone name: 15%, not worth it")
 check(row.statusText == "AH · neutral 15% assumed", "neutral rate labelled as an assumption")
@@ -84,7 +85,7 @@ check(visible(row.lineText[1], 222):find("· deposit too high", 1, true) ~= nil,
 zone, sub, map = "Somewhere", "", 1446; W.fire("BAG_UPDATE_DELAYED")
 check(WB.stacks[1].house == "neutral", "neutral house by uiMap (Tanaris 1446)")
 zone, sub, map = nil, nil, nil; W.fire("BAG_UPDATE_DELAYED")
-check(WB.stacks[1].house == "unknown" and WB.stacks[1].cut == 0.15 and WB.stacks[1].verdict == "DRINK", "unknown house: the worse 15%")
+check(WB.stacks[1].house == "unknown" and WB.stacks[1].cut == 0.15 and WB.stacks[1].verdict == "noprice", "unknown house cannot authorize a price verdict")
 check(row.statusText == "AH · house unknown, 15% assumed" and friz(row.statusText) <= 222, "unknown house says so, and fits a line")
 local secretZone = {}; W.secret[secretZone] = true
 _G.GetRealZoneText = function() return secretZone end; W.fire("BAG_UPDATE_DELAYED")
@@ -103,11 +104,11 @@ check(WB.stacks[1].house == "faction" and WB.stacks[1].cut == 0.05, "confirmed f
 map = 2482; W.fire("BAG_UPDATE_DELAYED")
 check(WB.stacks[1].house == "unknown" and WB.stacks[1].cut == 0.15, "unconfirmed Forever-only map (Mount Hyjal 2482): unknown, 15%")
 _G.GetLocale = function() return "enUS" end; map = nil
-zone, sub = "Orgrimmar", "The Drag"; prices[8079] = { p = 40, t = 100 }; W.fire("BAG_UPDATE_DELAYED")
+zone, sub = "Orgrimmar", "The Drag"; prices[8079] = { p = 40, t = W.now, market = "faction" }; W.fire("BAG_UPDATE_DELAYED")
 -- faction 5% cut decides: worth 1100, deposit 1050 -> 1045 after the cut -> not worth it (would be LIST without the cut).
-prices[8079] = { p = 1100 / 35, t = 100 }; W.fire("BAG_UPDATE_DELAYED")
+prices[8079] = { p = 1100 / 35, t = W.now, market = "faction" }; W.fire("BAG_UPDATE_DELAYED")
 check(WB.stacks[1].verdict == "DRINK" and WB.stacks[1].why == "not worth the deposit", "after the 5% cut: not worth the deposit")
-prices[8079] = { p = 40, t = 100 }
+prices[8079] = { p = 40, t = W.now, market = "faction" }
 -- The player's own duration pick in the sell frame (CVar) changes the deposit and the label.
 local cv = 3
 _G.C_CVar = { GetCVar = function(n) if n == "auctionHouseDurationDropdown" then return tostring(cv) end end }

@@ -43,6 +43,7 @@ for _, id in ipairs({ 1411, 1412, 1413, 1416, 1417, 1418, 1419, 1420, 1421, 1422
 -- Name fallback (as NeutralFlip), trusted only on an English client: on any other locale a non-match proves nothing.
 WB.NEUTRAL_NAMES = { ["Booty Bay"] = true, ["Gadgetzan"] = true, ["Everlook"] = true,
   ["Tanaris"] = true, ["Winterspring"] = true, ["Stranglethorn Vale"] = true, ["The Cape of Stranglethorn"] = true }
+local capitals = { Orgrimmar = true, Ironforge = true, Darnassus = true, ["Stormwind City"] = true, ["Thunder Bluff"] = true, Undercity = true }
 WB.ENGLISH = { enUS = true, enGB = true }
 
 -- "faction" / "neutral" / "unknown", the cut for it, and how it was decided. "faction" only from a confirmed map or an
@@ -56,7 +57,7 @@ function WB.House()
   local locale = text(GetLocale)
   if WB.ENGLISH[locale or ""] then
     if WB.NEUTRAL_NAMES[sub] or WB.NEUTRAL_NAMES[zone] then return "neutral", WB.CUT.neutral, "zone " .. zone .. "/" .. sub end
-    if zone ~= "" or sub ~= "" then return "faction", WB.CUT.faction, "zone " .. zone .. "/" .. sub end
+    if capitals[zone] or capitals[sub] then return "faction", WB.CUT.faction, "zone " .. zone .. "/" .. sub end
   end
   return "unknown", WB.CUT.unknown, ("map %s not confirmed, zone name not usable (%s client)"):format(tostring(mapID), tostring(locale))
 end
@@ -159,12 +160,21 @@ function WB.Vendor(id)
   if not r[1] or r[2] == nil then return nil end
   return C.SafeNumber(r[12]), r[2]
 end
-function WB.Price(id)
-  local hub = ns.Hub
-  if not (hub and hub.GetPrice) then return nil end
-  local rec = hub.GetPrice(id)
-  if type(rec) == "table" and C.SafeNumber(rec.p) then return rec.p, rec end
-  return nil
+function WB.Price(id, house)
+  house = house or WB.House()
+  local maxAge = 3 * 86400
+  local pl = _G.KennyPriceLog
+  local rec
+  if house ~= "unknown" and pl and type(pl.GetTrustedPrice) == "function" then
+    rec = FS.Call(pl.GetTrustedPrice, id, house, maxAge)
+  end
+  if not rec and ns.Hub then rec = ns.Hub.GetPrice(id) end
+  if type(rec) ~= "table" then return nil end
+  local p, t = C.SafeNumber(rec.p), C.SafeNumber(rec.t)
+  if not (p and p > 0 and p < math.huge) then return nil end
+  local now = C.Now()
+  local trusted = house ~= "unknown" and C.Safe(rec.market) == house and t and t > 0 and t <= now and now - t <= maxAge
+  return p, rec, trusted
 end
 
 -- verdict: "LIST", "DRINK" (or "EAT"), "vendor", "noprice", "ask" (go to the AH), "loading"
@@ -178,14 +188,16 @@ function WB.Judge(s)
   if s.bound then s.verdict, s.why, s.short = drink, L["bound"], L["bound"]; return s end
   s.valid = WB.AHTakes(s)
   if s.valid == false then s.verdict, s.why, s.short = drink, L["the AH won't take it"], L["AH won't take it"]; return s end
-  s.price = WB.Price(s.itemID)
+  s.house, s.cut = WB.House()
+  local trusted
+  s.price, s.priceRecord, trusted = WB.Price(s.itemID, s.house)
   if not s.price then s.verdict = "noprice"; return s end
   s.worth = s.price * s.count
   s.deposit = WB.Deposit(s)
   s.hours = WB.HOURS[(WB.Duration())]
   if s.deposit == nil then s.verdict = "nodeposit"; return s end
   if s.valid == nil then s.verdict = "ask"; return s end
-  s.house, s.cut = WB.House()
+  if not trusted then s.verdict = "noprice"; return s end
   s.net = s.worth * (1 - s.cut) - s.deposit
   local net = s.net
   s.verdict = net > 0 and "LIST" or drink
