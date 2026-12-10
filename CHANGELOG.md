@@ -1,3 +1,7 @@
+## 1.0.3
+- FrostSuite library r7: on WoW: Forever, where the client reports no realm name, the "Hide until I learn" choice is now saved per character name. Choices saved before Nov 19 are asked once more, and characters with the same name on different realms share the choice.
+- KennyShared 2.0.1: settings load safely after going back to an older version of the addon; saved data from a newer version no longer causes a Lua error on login.
+
 ## 1.0.2
 
 - Require a recent observation from the current auction market for price-based listing and consumption advice.
